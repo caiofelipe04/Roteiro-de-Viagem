@@ -61,13 +61,21 @@
 
     <header class="topo">
       <p class="marca">Roteiro de Viagem</p>
+      <div class="acoes">
+      <button type="button" class="botao-contorno editar-viagem">
+        <svg class="ico" aria-hidden="true"><use href="#i-nota"/></svg>
+        Editar viagem
+      </button>
       <button type="button" id="compartilhar" class="botao-contorno">
         <svg class="ico" aria-hidden="true"><use href="#i-compartilhar"/></svg>
         Compartilhar roteiro
       </button>
+      </div>
     </header>
 
     <section class="capa" id="capa">
+      <a class="credito" id="credito" target="_blank" rel="noopener" hidden>Foto: Wikipédia</a>
+
       <div class="anel" id="anel">
         <div class="anel-centro">
           <strong id="percentual">0%</strong>
@@ -78,9 +86,9 @@
       <div class="capa-texto">
         <h1 id="titulo"></h1>
         <ul class="selos">
-          <li><svg class="ico" aria-hidden="true"><use href="#i-local"/></svg><span id="cidade"></span></li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg><span id="periodo"></span></li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span id="resumo"></span></li>
+          <li><button type="button" class="selo editar-viagem" data-campo="cidade" title="Mudar a cidade"><svg class="ico" aria-hidden="true"><use href="#i-local"/></svg><span id="cidade"></span></button></li>
+          <li><button type="button" class="selo editar-viagem" data-campo="inicio" title="Mudar as datas"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg><span id="periodo"></span></button></li>
+          <li><span class="selo"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span id="resumo"></span></span></li>
         </ul>
       </div>
     </section>
@@ -157,6 +165,47 @@
     </div>
   </div>
 
+  <dialog class="janela" id="janela" aria-labelledby="janela-titulo">
+    <form class="bloco" id="form-viagem" novalidate>
+      <h2 id="janela-titulo">Editar viagem</h2>
+
+      <label class="rotulado">Nome da viagem
+        <span class="campo"><input type="text" name="titulo" maxlength="60" autocomplete="off"></span>
+      </label>
+
+      <div class="rotulado">
+        <label for="campo-cidade">Cidade (Brasil)</label>
+        <span class="campo">
+          <svg class="ico" aria-hidden="true"><use href="#i-local"/></svg>
+          <input type="text" id="campo-cidade" name="cidade" placeholder="Digite o nome da cidade" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
+        </span>
+        <ul class="sugestoes" id="sugestoes" role="listbox" aria-label="Cidades encontradas" hidden></ul>
+      </div>
+
+      <div class="dupla">
+        <label class="rotulado">Ida
+          <span class="campo"><input type="date" name="inicio" min="2000-01-01" max="2100-12-31"></span>
+        </label>
+        <label class="rotulado">Volta
+          <span class="campo"><input type="date" name="fim" min="2000-01-01" max="2100-12-31"></span>
+        </label>
+      </div>
+
+      <label class="opcao" id="opcao-apagar" hidden>
+        <input type="checkbox" name="apagar">
+        Apagar as atividades atuais (são de outra cidade)
+      </label>
+
+      <p class="erro" id="erro-viagem" role="alert" hidden></p>
+
+      <div class="botoes">
+        <button type="button" class="botao-contorno" id="cancelar">Cancelar</button>
+        <button type="submit" class="botao-principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="aviso" id="aviso" role="status" hidden>
     <span id="aviso-texto"></span>
     <button type="button" id="desfazer" hidden>Desfazer</button>
@@ -185,7 +234,9 @@
     </li>
   </template>
 
+  <script src="js/cidades.js"></script>
   <script src="js/dados.js"></script>
+  <script src="js/foto.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

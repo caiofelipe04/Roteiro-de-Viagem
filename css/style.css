@@ -178,7 +178,7 @@ h1, h2 { font-family: var(--fonte-titulo); }
 
 .selos { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.selos li {
+.selo {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -190,6 +190,47 @@ h1, h2 { font-family: var(--fonte-titulo); }
 }
 
 .selos .ico { width: 15px; height: 15px; }
+button.selo:hover { border-color: rgba(255, 255, 255, .4); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.capa h1 { text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+
+.credito {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  font-size: 11px;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+/* Janela "Editar viagem" */
+.janela {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+}
+
+.janela::backdrop { background: rgba(0, 0, 0, .7); }
+.janela .bloco { border-color: var(--borda-forte); }
+.janela input[type="date"] { width: 100%; }
+.rotulado { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; color: var(--texto-suave); }
+.rotulado .campo { color: var(--texto); }
+.janela .dupla .rotulado { flex: 1 1 0; }
+.opcao { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-suave); }
+.opcao input { width: 16px; height: 16px; accent-color: var(--destaque); }
+.sugestoes { border: 1px solid var(--borda-forte); border-radius: 10px; background: var(--superficie-2); overflow: hidden; }
+.sugestoes li { padding: 10px 14px; font-size: 14px; color: var(--texto); cursor: pointer; }
+.sugestoes li:hover, .sugestoes li[aria-selected="true"] { background: var(--borda-forte); }
+.botoes { display: flex; justify-content: flex-end; gap: 8px; }
+.botoes .botao-principal { margin: 0; padding: 10px 22px; }
 
 /* =========================================================
    6. Abas dos dias
@@ -395,7 +436,7 @@ h1, h2 { font-family: var(--fonte-titulo); }
 
 .botao-principal:hover { filter: brightness(1.07); }
 
-.progresso { display: flex; flex-direction: column; gap: 10px; }
+.progresso { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; }
 .progresso li { display: flex; flex-direction: column; gap: 6px; }
 .progresso .rotulo { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-suave); }
 .progresso .rotulo span:last-child { color: var(--texto-apagado); font-variant-numeric: tabular-nums; }
@@ -444,6 +485,8 @@ h1, h2 { font-family: var(--fonte-titulo); }
 @media (max-width: 600px) {
   .pagina { padding: 20px 16px 88px; gap: 24px; }
   .capa { padding-left: 18px; padding-right: 18px; }
+  .janela .dupla { flex-direction: column; }
+  .janela .dupla .rotulado { flex: none; }
   .capa h1 { font-size: 26px; }
   .linha-do-tempo { --espaco: 8px; }
   .cartao { padding: 14px 12px; gap: 10px; }

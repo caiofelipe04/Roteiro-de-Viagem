@@ -13,8 +13,10 @@ const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta'
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
   'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-// Nome usado para salvar no navegador. Muda se as datas da viagem mudarem.
-const CHAVE = `roteiro-viagem:${VIAGEM.inicio}:${VIAGEM.fim}`;
+// Nomes usados para salvar no navegador
+const CHAVE = 'roteiro-viagem';
+const CHAVE_ANTIGA = 'roteiro-viagem:2025-03-14:2025-03-16'; // versão anterior do site
+const MAXIMO_DE_DIAS = 30;
 
 // Atalho para pegar um elemento pelo id
 const el = (id) => document.getElementById(id);
@@ -51,19 +53,46 @@ function rotuloDoDia(texto) {
 
 // Ex.: "14 a 16 de março"
 function periodoDaViagem() {
-  const a = lerData(VIAGEM.inicio);
-  const b = lerData(VIAGEM.fim);
+  const a = lerData(viagem.inicio);
+  const b = lerData(viagem.fim);
   const fim = `${b.getDate()} de ${MESES[b.getMonth()]}`;
-  if (VIAGEM.inicio === VIAGEM.fim) return fim;
+  if (viagem.inicio === viagem.fim) return fim;
   if (a.getMonth() === b.getMonth()) return `${a.getDate()} a ${fim}`;
   return `${a.getDate()} de ${MESES[a.getMonth()]} a ${fim}`;
 }
 
-const DIAS = listarDias(VIAGEM.inicio, VIAGEM.fim);
+// Quantos dias há entre duas datas (negativo se a segunda for antes)
+function diferencaEmDias(de, ate) {
+  return Math.round((lerData(ate) - lerData(de)) / 86400000);
+}
+
+function somarDias(texto, quantos) {
+  const data = lerData(texto);
+  data.setDate(data.getDate() + quantos);
+  return paraTexto(data);
+}
+
+function ehData(texto) {
+  return /^(20\d\d|2100)-\d\d-\d\d$/.test(texto) && paraTexto(lerData(texto)) === texto;
+}
+
+// ---------- Cidades ----------
+
+// Lista única com todas as cidades: { nome, uf, rotulo, busca }
+const semAcento = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const TODAS_AS_CIDADES = Object.entries(CIDADES).flatMap(([uf, nomes]) =>
+  nomes.split('|').map((nome) => ({ nome, uf, rotulo: `${nome}, ${uf}`, busca: semAcento(`${nome}, ${uf}`) })));
+
+// Aceita "Recife, PE" ou "recife pe"; devolve null se não existir
+function acharCidade(texto) {
+  const limpo = semAcento(texto.trim()).replace(/\s*[,-]?\s+([a-z]{2})$/, ', $1');
+  return TODAS_AS_CIDADES.find((c) => c.busca === limpo) || null;
+}
 
 // ---------- Estado ----------
 
-let atividades = carregar();
+let { viagem, atividades } = carregar();
+let dias = listarDias(viagem.inicio, viagem.fim);
 let diaSelecionado = escolherDiaInicial();
 
 // Confere se um item salvo tem o formato esperado
@@ -73,30 +102,50 @@ function ehValida(item) {
     && Object.hasOwn(CATEGORIAS, item.categoria);
 }
 
-function carregar() {
+function viagemValida(v) {
+  return v
+    && typeof v.titulo === 'string'
+    && Boolean(acharCidade(`${v.cidade}, ${v.uf}`))
+    && ehData(v.inicio) && ehData(v.fim)
+    && diferencaEmDias(v.inicio, v.fim) >= 0
+    && diferencaEmDias(v.inicio, v.fim) < MAXIMO_DE_DIAS;
+}
+
+function lerSalvo(chave) {
   try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (Array.isArray(salvo)) return salvo.filter(ehValida);
+    return JSON.parse(localStorage.getItem(chave));
   } catch (erro) {
-    // Sem acesso ao armazenamento ou dado corrompido: segue com os exemplos
+    return null; // sem acesso ao armazenamento ou dado corrompido
   }
-  return ATIVIDADES_EXEMPLO.map((item) => ({ ...item }));
+}
+
+function carregar() {
+  const salvo = lerSalvo(CHAVE);
+  // A versão anterior salvava só a lista de atividades
+  const lista = Array.isArray(salvo?.atividades) ? salvo.atividades : lerSalvo(CHAVE_ANTIGA);
+
+  return {
+    viagem: viagemValida(salvo?.viagem) ? salvo.viagem : { ...VIAGEM_PADRAO },
+    atividades: Array.isArray(lista)
+      ? lista.filter(ehValida)
+      : ATIVIDADES_EXEMPLO.map((item) => ({ ...item })),
+  };
 }
 
 function salvar() {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(atividades));
+    localStorage.setItem(CHAVE, JSON.stringify({ viagem, atividades }));
   } catch (erro) {
     avisar('Não foi possível salvar neste navegador.');
   }
 }
 
-// Abre no dia de hoje (se a viagem estiver acontecendo) ou no dia configurado
+// Abre no dia de hoje (se a viagem estiver acontecendo), no segundo dia do exemplo ou no primeiro
 function escolherDiaInicial() {
   const hoje = paraTexto(new Date());
-  if (DIAS.includes(hoje)) return hoje;
-  if (DIAS.includes(VIAGEM.diaInicial)) return VIAGEM.diaInicial;
-  return DIAS[0];
+  if (dias.includes(hoje)) return hoje;
+  if (dias.includes('2025-03-15') && viagem.inicio === VIAGEM_PADRAO.inicio) return '2025-03-15';
+  return dias[0];
 }
 
 // Atividades de um dia, em ordem de horário
@@ -113,7 +162,7 @@ function contar(lista) {
 // ---------- Desenho da tela ----------
 
 function desenharAbas() {
-  el('abas').replaceChildren(...DIAS.map((dia) => {
+  el('abas').replaceChildren(...dias.map((dia) => {
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'aba';
@@ -162,17 +211,17 @@ function desenharLista(idNova) {
 
 // Atualiza todos os números: anel, selos, contagem do dia e barras
 function desenharResumo() {
-  const viagem = contar(atividades.filter((item) => DIAS.includes(item.dia)));
-  const percentual = viagem.total ? Math.round((viagem.feitas / viagem.total) * 100) : 0;
+  const geral = contar(atividades.filter((item) => dias.includes(item.dia)));
+  const percentual = geral.total ? Math.round((geral.feitas / geral.total) * 100) : 0;
   const hoje = contar(atividadesDoDia(diaSelecionado));
 
   el('percentual').textContent = `${percentual}%`;
   el('anel').style.setProperty('--progresso', `${percentual}%`);
-  el('resumo').textContent = `${viagem.total} ${viagem.total === 1 ? 'atividade' : 'atividades'} · ${DIAS.length} ${DIAS.length === 1 ? 'dia' : 'dias'}`;
+  el('resumo').textContent = `${geral.total} ${geral.total === 1 ? 'atividade' : 'atividades'} · ${dias.length} ${dias.length === 1 ? 'dia' : 'dias'}`;
   el('contagem-dia').textContent = `${hoje.feitas} de ${hoje.total} concluídas`;
-  el('total').textContent = `${viagem.feitas} / ${viagem.total}`;
+  el('total').textContent = `${geral.feitas} / ${geral.total}`;
 
-  el('progresso').replaceChildren(...DIAS.map((dia) => {
+  el('progresso').replaceChildren(...dias.map((dia) => {
     const { total, feitas } = contar(atividadesDoDia(dia));
     const linha = document.createElement('li');
     linha.classList.toggle('atual', dia === diaSelecionado);
@@ -260,9 +309,9 @@ function remover(id) {
 
 // Monta o roteiro em texto, para enviar por mensagem
 function textoDoRoteiro() {
-  const linhas = [`${VIAGEM.titulo} (${periodoDaViagem()})`, VIAGEM.cidade];
+  const linhas = [`${viagem.titulo} (${periodoDaViagem()})`, `${viagem.cidade}, ${viagem.uf}`];
 
-  for (const dia of DIAS) {
+  for (const dia of dias) {
     linhas.push('', rotuloDoDia(dia));
     const lista = atividadesDoDia(dia);
     if (!lista.length) linhas.push('- Dia livre');
@@ -279,7 +328,7 @@ async function compartilhar() {
   const texto = textoDoRoteiro();
   try {
     if (navigator.share) {
-      await navigator.share({ title: VIAGEM.titulo, text: texto });
+      await navigator.share({ title: viagem.titulo, text: texto });
       return;
     }
     await navigator.clipboard.writeText(texto);
@@ -308,6 +357,182 @@ function fecharAviso() {
   acaoDesfazer = null;
 }
 
+// ---------- Editar a viagem ----------
+
+const janela = el('janela');
+const formViagem = el('form-viagem');
+const campos = formViagem.elements;
+
+function abrirEdicao(foco) {
+  campos.titulo.value = viagem.titulo;
+  campos.cidade.value = `${viagem.cidade}, ${viagem.uf}`;
+  campos.inicio.value = viagem.inicio;
+  campos.fim.value = viagem.fim;
+  campos.apagar.checked = false;
+  el('opcao-apagar').hidden = true;
+  el('erro-viagem').hidden = true;
+  fecharSugestoes();
+  janela.showModal();
+  campos[foco || 'titulo'].focus();
+  if (foco === 'cidade') campos.cidade.select();
+}
+
+// Sugestões de cidade enquanto a pessoa digita
+let sugestoes = [];
+let marcada = 0;
+
+function mostrarSugestoes() {
+  const termo = semAcento(campos.cidade.value.trim());
+  // Primeiro as que começam com o texto digitado
+  const comeca = TODAS_AS_CIDADES.filter((c) => c.busca.startsWith(termo));
+  const contem = TODAS_AS_CIDADES.filter((c) => !c.busca.startsWith(termo) && c.busca.includes(termo));
+  // Nome exato na frente ("Santos" antes de "Santos Dumont")
+  comeca.sort((a, b) => Number(b.busca.startsWith(`${termo},`)) - Number(a.busca.startsWith(`${termo},`)));
+  sugestoes = termo.length < 2 ? [] : [...comeca, ...contem].slice(0, 6);
+  marcada = 0;
+  desenharSugestoes();
+}
+
+function desenharSugestoes() {
+  const lista = el('sugestoes');
+  lista.replaceChildren(...sugestoes.map((cidade, i) => {
+    const li = document.createElement('li');
+    li.id = `sugestao-${i}`;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', String(i === marcada));
+    li.textContent = cidade.rotulo;
+    return li;
+  }));
+  lista.hidden = sugestoes.length === 0;
+  campos.cidade.setAttribute('aria-expanded', String(!lista.hidden));
+  if (lista.hidden) campos.cidade.removeAttribute('aria-activedescendant');
+  else campos.cidade.setAttribute('aria-activedescendant', `sugestao-${marcada}`);
+}
+
+function fecharSugestoes() {
+  sugestoes = [];
+  desenharSugestoes();
+}
+
+function escolherCidade(cidade) {
+  campos.cidade.value = cidade.rotulo;
+  fecharSugestoes();
+  aoMudarCidade();
+}
+
+// Atualiza o nome automático e oferece apagar as atividades da cidade antiga
+function aoMudarCidade() {
+  const cidade = acharCidade(campos.cidade.value);
+  const mudou = Boolean(cidade) && (cidade.nome !== viagem.cidade || cidade.uf !== viagem.uf);
+
+  const nomesAutomaticos = [`Viagem para ${viagem.cidade}`, `Final de semana em ${viagem.cidade}`];
+  if (mudou && nomesAutomaticos.includes(campos.titulo.value)) {
+    campos.titulo.value = `Viagem para ${cidade.nome}`;
+  }
+
+  const estavaEscondida = el('opcao-apagar').hidden;
+  el('opcao-apagar').hidden = !mudou || atividades.length === 0;
+  // Já vem marcado quando só há os exemplos
+  if (mudou && estavaEscondida) campos.apagar.checked = atividades.every((a) => a.id.startsWith('ex'));
+}
+
+function salvarViagem(evento) {
+  evento.preventDefault();
+
+  const cidade = acharCidade(campos.cidade.value);
+  const inicio = campos.inicio.value;
+  const fim = campos.fim.value;
+
+  let erro = '';
+  if (!cidade) erro = 'Escolha uma cidade da lista.';
+  else if (!ehData(inicio) || !ehData(fim)) erro = 'Preencha as datas de ida e de volta.';
+  else if (diferencaEmDias(inicio, fim) < 0) erro = 'A volta não pode ser antes da ida.';
+  else if (diferencaEmDias(inicio, fim) >= MAXIMO_DE_DIAS) erro = `A viagem pode ter no máximo ${MAXIMO_DE_DIAS} dias.`;
+
+  el('erro-viagem').textContent = erro;
+  el('erro-viagem').hidden = !erro;
+  if (erro) return;
+
+  // Guarda como estava, para o "Desfazer"
+  const antes = { viagem, atividades };
+  const mudouCidade = cidade.nome !== viagem.cidade || cidade.uf !== viagem.uf;
+  const posicaoDoDia = dias.indexOf(diaSelecionado);
+  const apagou = !el('opcao-apagar').hidden && campos.apagar.checked;
+
+  // Se a data de ida mudou, as atividades andam junto: o 1º dia continua sendo o 1º
+  const deslocamento = diferencaEmDias(viagem.inicio, inicio);
+  atividades = apagou ? [] : atividades.map((a) => ({ ...a, dia: somarDias(a.dia, deslocamento) }));
+  viagem = {
+    titulo: campos.titulo.value.trim() || `Viagem para ${cidade.nome}`,
+    cidade: cidade.nome,
+    uf: cidade.uf,
+    inicio,
+    fim,
+  };
+
+  aplicarViagem(Math.min(posicaoDoDia, diferencaEmDias(inicio, fim)), mudouCidade);
+  salvar();
+  janela.close();
+
+  const fora = atividades.filter((a) => !dias.includes(a.dia)).length;
+  if (apagou) {
+    avisar('Viagem atualizada e roteiro limpo.', () => {
+      ({ viagem, atividades } = antes);
+      aplicarViagem(0, true);
+      salvar();
+    });
+  } else if (fora) {
+    avisar(`${fora} atividade(s) fora das novas datas. Elas voltam se você aumentar a viagem.`);
+  } else {
+    avisar('Viagem atualizada.');
+  }
+}
+
+// Redesenha tudo depois de mudar a viagem
+function aplicarViagem(posicaoDoDia, mudouCidade) {
+  dias = listarDias(viagem.inicio, viagem.fim);
+  diaSelecionado = dias[Math.max(0, posicaoDoDia)];
+  desenharViagem();
+  preencherSelect(el('campo-dia'), dias.map((dia) => [dia, rotuloDoDia(dia)]), diaSelecionado);
+  el('erro').hidden = true;
+  desenharTudo();
+  if (mudouCidade) mostrarFoto(viagem.cidade, viagem.uf);
+}
+
+function prepararEdicaoDaViagem() {
+  document.querySelectorAll('.editar-viagem').forEach((botao) =>
+    botao.addEventListener('click', () => abrirEdicao(botao.dataset.campo)));
+
+  formViagem.addEventListener('submit', salvarViagem);
+  el('cancelar').addEventListener('click', () => janela.close());
+
+  campos.cidade.addEventListener('input', () => { mostrarSugestoes(); aoMudarCidade(); });
+  campos.cidade.addEventListener('blur', fecharSugestoes);
+  campos.cidade.addEventListener('keydown', (evento) => {
+    if (!sugestoes.length) return;
+    if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      const passo = evento.key === 'ArrowDown' ? 1 : -1;
+      marcada = (marcada + passo + sugestoes.length) % sugestoes.length;
+      desenharSugestoes();
+    } else if (evento.key === 'Enter') {
+      evento.preventDefault();
+      escolherCidade(sugestoes[marcada]);
+    } else if (evento.key === 'Escape') {
+      evento.preventDefault(); // fecha só a lista, não a janela
+      fecharSugestoes();
+    }
+  });
+
+  // mousedown acontece antes do blur, então o clique na sugestão não se perde
+  el('sugestoes').addEventListener('mousedown', (evento) => {
+    const li = evento.target.closest('li');
+    if (!li) return;
+    evento.preventDefault();
+    escolherCidade(sugestoes[Number(li.id.split('-')[1])]);
+  });
+}
+
 // ---------- Início ----------
 
 function preencherSelect(select, opcoes, selecionada) {
@@ -323,20 +548,22 @@ function prepararFormulario() {
   }
 
   preencherSelect(el('campo-categoria'), Object.entries(CATEGORIAS).map(([chave, c]) => [chave, c.nome]), 'passeio');
-  preencherSelect(el('campo-dia'), DIAS.map((dia) => [dia, rotuloDoDia(dia)]), diaSelecionado);
+  preencherSelect(el('campo-dia'), dias.map((dia) => [dia, rotuloDoDia(dia)]), diaSelecionado);
   preencherSelect(el('campo-hora'), horas, '10:00');
 }
 
-function iniciar() {
-  document.title = `${VIAGEM.titulo} · Roteiro de Viagem`;
-  el('titulo').textContent = VIAGEM.titulo;
-  el('cidade').textContent = VIAGEM.cidade;
+// Título, selos e foto da capa
+function desenharViagem() {
+  document.title = `${viagem.titulo} · Roteiro de Viagem`;
+  el('titulo').textContent = viagem.titulo;
+  el('cidade').textContent = `${viagem.cidade}, ${viagem.uf}`;
   el('periodo').textContent = periodoDaViagem();
+}
 
-  if (VIAGEM.capa) {
-    el('capa').style.backgroundImage =
-      `linear-gradient(to top, rgba(6,8,6,.88), rgba(6,8,6,.2) 60%, transparent 85%), url("${VIAGEM.capa}")`;
-  }
+function iniciar() {
+  desenharViagem();
+  mostrarFoto(viagem.cidade, viagem.uf);
+  prepararEdicaoDaViagem();
 
   prepararFormulario();
   desenharTudo();

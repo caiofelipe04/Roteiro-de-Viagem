@@ -1,15 +1,14 @@
 // =========================================================
-// Dados da viagem.
-// Para montar o seu próprio roteiro, edite este arquivo.
+// Viagem e atividades usadas na primeira visita.
+// Depois disso, tudo pode ser mudado pela própria página.
 // =========================================================
 
-const VIAGEM = {
+const VIAGEM_PADRAO = {
   titulo: 'Final de semana em Florianópolis',
-  cidade: 'Florianópolis, SC',
+  cidade: 'Florianópolis',
+  uf: 'SC',
   inicio: '2025-03-14',     // primeiro dia (ano-mês-dia)
   fim: '2025-03-16',        // último dia
-  diaInicial: '2025-03-15', // dia que abre selecionado
-  capa: '',                 // foto da capa, ex.: 'img/capa.jpg' (vazio = fundo verde)
 };
 
 const CATEGORIAS = {

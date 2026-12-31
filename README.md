@@ -22,6 +22,10 @@ O projeto começou na NLW e depois ganhou um novo visual e um código reorganiza
 
 | Funcionalidade | Como usar |
 | --- | --- |
+| Editar a viagem | Botão **Editar viagem**, ou clique na cidade ou nas datas da capa |
+| Cidade | Qualquer município do Brasil, com sugestões enquanto você digita |
+| Datas | De 1 a 30 dias; as abas são criadas automaticamente |
+| Foto da cidade | Buscada na Wikipédia. Sem foto ou sem internet, a capa fica verde |
 | Roteiro por dia | Clique nas abas (ex.: Sex, Sáb, Dom) |
 | Linha do tempo | As atividades aparecem em ordem de horário, com uma cor por categoria |
 | Adicionar atividade | Preencha o formulário. Dois itens não podem ter o mesmo dia e horário |
@@ -53,7 +57,9 @@ Roteiro-de-Viagem/
 ├── css/
 │   └── style.css   cores, layout e versão para celular
 ├── js/
-│   ├── dados.js    informações da viagem, categorias e atividades de exemplo
+│   ├── dados.js    viagem inicial, categorias e atividades de exemplo
+│   ├── cidades.js  lista dos municípios do Brasil
+│   ├── foto.js     busca a foto da cidade na Wikipédia
 │   └── app.js      comportamento: desenhar a tela, adicionar, concluir, remover, salvar
 ├── docs/
 │   └── tela.jpg    imagem usada neste README
@@ -103,6 +109,15 @@ Cada atividade é um objeto assim:
 
 ### 3. Conceitos usados
 
+**`fetch` e API.** O `foto.js` pede à API da Wikipédia a imagem principal da cidade, com `async`/`await`.
+Antes de usar, confere se a página é mesmo de um município do estado certo e ignora bandeiras, brasões e mapas.
+O nome da cidade é enviado à Wikipédia, e o endereço da foto fica guardado no navegador.
+
+**`<dialog>`.** A janela "Editar viagem" usa o elemento nativo do HTML, sem biblioteca.
+
+**Mudança de datas.** Se a data de ida muda, as atividades andam junto: o 1º dia continua sendo o 1º.
+Ao encurtar a viagem, o que ficou de fora é guardado e volta se você aumentar de novo.
+
 **`<template>`.** O HTML de um item é escrito uma vez, dentro de `<template id="modelo-atividade">`.
 O JavaScript faz uma cópia para cada atividade com `cloneNode(true)`.
 
@@ -127,36 +142,10 @@ Um dado corrompido ou um navegador que bloqueia o armazenamento não quebram a p
 
 ## Como personalizar
 
-### Sua viagem (`js/dados.js`)
+### Sua viagem
 
-```js
-const VIAGEM = {
-  titulo: 'Final de semana em Florianópolis',
-  cidade: 'Florianópolis, SC',
-  inicio: '2025-03-14',
-  fim: '2025-03-16',
-  diaInicial: '2025-03-15',
-  capa: '',
-};
-```
-
-As abas, o período e os totais são calculados a partir de `inicio` e `fim`.
-Se a viagem passar de um mês para outro, os rótulos continuam certos.
-
-**Ao mudar as datas,** atualize também o campo `dia` das atividades em `ATIVIDADES_EXEMPLO`.
-Para começar com o roteiro vazio, deixe a lista assim: `const ATIVIDADES_EXEMPLO = [];`
-
-O ano das datas de exemplo é 2025 porque nele o dia 14 de março é uma sexta-feira.
-
-### Foto na capa
-
-Crie a pasta `img`, coloque sua foto nela e escreva o caminho em `capa`:
-
-```js
-capa: 'img/capa.jpg',
-```
-
-Use uma foto sua ou uma com licença livre.
+Cidade, datas e nome são mudados na própria página, em **Editar viagem**.
+O que aparece na primeira visita está em `VIAGEM_PADRAO`, no arquivo `js/dados.js`.
 
 ### Categorias e cores
 
@@ -171,10 +160,10 @@ Para mudar a cor principal do site, altere `--destaque` no início de `css/style
 ### Mudei os exemplos e nada aconteceu
 
 Depois da primeira mudança feita na página, o navegador passa a usar a lista salva, e não a de `ATIVIDADES_EXEMPLO`.
-Para voltar aos exemplos, abra o console (`F12`) e rode, trocando as datas pelas de `inicio` e `fim`:
+Para voltar aos exemplos, abra o console (`F12`) e rode:
 
 ```js
-localStorage.removeItem('roteiro-viagem:2025-03-14:2025-03-16'); location.reload();
+localStorage.removeItem('roteiro-viagem'); localStorage.removeItem('roteiro-viagem:2025-03-14:2025-03-16'); location.reload();
 ```
 
 ## Publicar na internet
@@ -217,17 +206,22 @@ A primeira versão continua disponível no histórico do Git (commit `de5f2a7`).
 **Limitações atuais**
 
 - Os dados ficam só no navegador; não passam de um aparelho para outro.
-- É uma viagem por vez, e título e datas são alterados no código.
+- É uma viagem por vez.
+- A foto depende da Wikipédia; cidades pequenas podem não ter uma.
 - O compartilhamento envia o texto do roteiro, não um link.
 
 **Ideias para evoluir** (do mais fácil ao mais difícil)
 
 - [ ] Editar uma atividade já criada
 - [ ] Filtrar por categoria
-- [ ] Mudar título e datas pela própria tela
 - [ ] Exportar e importar o roteiro em um arquivo `.json`
 - [ ] Ter mais de uma viagem
 - [ ] Funcionar sem internet (PWA)
+
+## Créditos
+
+- Lista de municípios: [brazilian-utils](https://github.com/brazilian-utils/javascript) (MIT).
+- Fotos: Wikipédia e Wikimedia Commons. O link **Foto: Wikipédia** na capa mostra o autor e a licença.
 
 ## Licença
 
