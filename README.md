@@ -124,6 +124,6 @@ Abra o arquivo `index.html` no navegador.
 
 **Caio Felipe Freitas Silva**
 
-[LinkedIn](https://www.linkedin.com/in/caiofreitas-) · [GitHub](https://github.com/caiofreitas-lab)
+[LinkedIn](https://www.linkedin.com/in/caiofreitas-lab) · [GitHub](https://github.com/caiofreitas-lab)
 
 Distribuído sob a licença [MIT](LICENSE).
