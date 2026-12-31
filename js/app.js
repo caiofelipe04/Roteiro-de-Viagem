@@ -144,7 +144,7 @@ function salvar() {
 function escolherDiaInicial() {
   const hoje = paraTexto(new Date());
   if (dias.includes(hoje)) return hoje;
-  if (dias.includes('2025-03-15') && viagem.inicio === VIAGEM_PADRAO.inicio) return '2025-03-15';
+  if (dias.includes('2027-03-13') && viagem.inicio === VIAGEM_PADRAO.inicio) return '2027-03-13';
   return dias[0];
 }
 
