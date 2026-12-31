@@ -87,7 +87,7 @@ Busca entre os 5.571 municípios brasileiros, com sugestões durante a digitaç�
 Não há dependências para instalar.
 
 ```bash
-git clone https://github.com/caiofelipe04/Roteiro-de-Viagem.git
+git clone https://github.com/caiofreitas-lab/Roteiro-de-Viagem.git
 cd Roteiro-de-Viagem
 ```
 
@@ -124,6 +124,6 @@ Abra o arquivo `index.html` no navegador.
 
 **Caio Felipe Freitas Silva**
 
-[LinkedIn](https://www.linkedin.com/in/caiofelipez) · [GitHub](https://github.com/caiofelipe04)
+[LinkedIn](https://www.linkedin.com/in/caiofreitas-) · [GitHub](https://github.com/caiofreitas-lab)
 
 Distribuído sob a licença [MIT](LICENSE).
