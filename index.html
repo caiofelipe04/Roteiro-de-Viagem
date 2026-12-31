@@ -1,75 +1,191 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Planejador de viagem com roteiro por dia, progresso e salvamento no navegador.">
+  <title>Roteiro de Viagem</title>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./style.css">
-    <title>Roteiro de Viagem</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23BEF264' d='M12 22s8-7.400 8-13.500a8 8 0 1 0-16 0C4 14.600 12 22 12 22Zm0-10.500a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/locale/pt-br.js"></script>
-    <script>dayjs.locale('pt-br')</script>
+  <!-- Ícones usados na página. Cada um é reaproveitado com <use href="#nome"> -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-compartilhar" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/>
+      <line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/>
+    </symbol>
+    <symbol id="i-local" viewBox="0 0 24 24">
+      <path d="M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/>
+    </symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+      <line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
+    </symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24">
+      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+      <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+    </symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24">
+      <path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16v4Z"/><line x1="13.500" y1="6.500" x2="17.500" y2="10.500"/>
+    </symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.500 14"/>
+    </symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24">
+      <polyline points="6 9 12 15 18 9"/>
+    </symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24">
+      <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+    </symbol>
+    <symbol id="i-feito" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><polyline points="8 12.500 10.800 15.300 16 9.300"/>
+    </symbol>
+    <symbol id="i-pendente" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+    </symbol>
+  </svg>
 
-  <div id="app">
-    <form onsubmit='salvarAtividade(event)'>
-        <div id="place" class="card-bg">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.6666 8.33334C16.6666 13.3333 9.99992 18.3333 9.99992 18.3333C9.99992 18.3333 3.33325 13.3333 3.33325 8.33334C3.33325 6.56523 4.03563 4.86954 5.28587 3.61929C6.53612 2.36905 8.23181 1.66667 9.99992 1.66667C11.768 1.66667 13.4637 2.36905 14.714 3.61929C15.9642 4.86954 16.6666 6.56523 16.6666 8.33334Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M9.99992 10.8333C11.3806 10.8333 12.4999 9.71405 12.4999 8.33334C12.4999 6.95263 11.3806 5.83334 9.99992 5.83334C8.61921 5.83334 7.49992 6.95263 7.49992 8.33334C7.49992 9.71405 8.61921 10.8333 9.99992 10.8333Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+  <noscript><p class="sem-js">Ative o JavaScript para usar o roteiro.</p></noscript>
 
-            Florianópolis, SC
+  <div class="pagina">
+
+    <header class="topo">
+      <p class="marca">Roteiro de Viagem</p>
+      <button type="button" id="compartilhar" class="botao-contorno">
+        <svg class="ico" aria-hidden="true"><use href="#i-compartilhar"/></svg>
+        Compartilhar roteiro
+      </button>
+    </header>
+
+    <section class="capa" id="capa">
+      <div class="anel" id="anel">
+        <div class="anel-centro">
+          <strong id="percentual">0%</strong>
+          <span>concluído</span>
         </div>
-     <div class="fields">
-             <div class="field-wrapper">
+      </div>
 
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M10.4884 2.15499C10.1759 1.84241 9.75207 1.66675 9.31008 1.66666H3.33341C2.89139 1.66666 2.46746 1.84225 2.1549 2.15481C1.84234 2.46737 1.66675 2.8913 1.66675 3.33332V9.30999C1.66684 9.75198 1.8425 10.1758 2.15508 10.4883L9.40842 17.7417C9.78718 18.118 10.2995 18.3293 10.8334 18.3293C11.3674 18.3293 11.8797 18.118 12.2584 17.7417L17.7417 12.2583C18.1181 11.8796 18.3294 11.3673 18.3294 10.8333C18.3294 10.2994 18.1181 9.78708 17.7417 9.40832L10.4884 2.15499Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M6.25008 6.66666C6.4802 6.66666 6.66675 6.48011 6.66675 6.24999C6.66675 6.01987 6.4802 5.83332 6.25008 5.83332C6.01996 5.83332 5.83341 6.01987 5.83341 6.24999C5.83341 6.48011 6.01996 6.66666 6.25008 6.66666Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+      <div class="capa-texto">
+        <h1 id="titulo"></h1>
+        <ul class="selos">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-local"/></svg><span id="cidade"></span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg><span id="periodo"></span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span id="resumo"></span></li>
+        </ul>
+      </div>
+    </section>
 
-        <input type="text"
-         placeholder="Qual a atividade?"
-         name="atividades"
-         required
-         >
-             </div>
+    <div class="conteudo">
 
-             <div  class="field-wrapper">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.66667 1.66666V4.99999M13.3333 1.66666V4.99999M2.5 8.33332H17.5M4.16667 3.33332H15.8333C16.7538 3.33332 17.5 4.07952 17.5 4.99999V16.6667C17.5 17.5871 16.7538 18.3333 15.8333 18.3333H4.16667C3.24619 18.3333 2.5 17.5871 2.5 16.6667V4.99999C2.5 4.07952 3.24619 3.33332 4.16667 3.33332Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+      <main class="principal">
+        <div class="abas" id="abas" role="group" aria-label="Dias da viagem"></div>
 
-         <select name="dia" >
-            <option value="2024-03-01">01 de fevereiro</option>
-            
-         </select>
-             </div>
+        <div class="cabecalho-dia">
+          <h2 id="titulo-dia"></h2>
+          <p id="contagem-dia" aria-live="polite"></p>
+        </div>
 
-             <div  class="field-wrapper">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M10.0001 4.99999V9.99999L13.3334 11.6667M18.3334 9.99999C18.3334 14.6024 14.6025 18.3333 10.0001 18.3333C5.39771 18.3333 1.66675 14.6024 1.66675 9.99999C1.66675 5.39762 5.39771 1.66666 10.0001 1.66666C14.6025 1.66666 18.3334 5.39762 18.3334 9.99999Z" stroke="#A1A1AA" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+        <ol class="linha-do-tempo" id="lista"></ol>
+        <p class="vazio" id="vazio" hidden>Nenhuma atividade neste dia. Adicione a primeira no formulário.</p>
+      </main>
 
-         <select name="hora">
-            <option value="10-30">10-30</option>
-         </select>
-             </div>
-    </div>  
+      <aside class="lateral">
 
-    <button>Salvar Atividade</button>
-    </form>
+        <form class="bloco" id="formulario">
+          <h2>Adicionar atividade</h2>
 
-    <main>
-    <h1> Atividades </h1>
-    <section></section>
-    </main>
+          <label class="campo">
+            <span class="somente-leitor">Nome da atividade</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-local"/></svg>
+            <input type="text" name="nome" placeholder="Qual a atividade?" maxlength="80" autocomplete="off" required>
+          </label>
+
+          <label class="campo">
+            <span class="somente-leitor">Categoria</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>
+            <select name="categoria" id="campo-categoria"></select>
+            <svg class="ico seta" aria-hidden="true"><use href="#i-seta"/></svg>
+          </label>
+
+          <label class="campo">
+            <span class="somente-leitor">Local ou observação (opcional)</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-nota"/></svg>
+            <input type="text" name="local" placeholder="Local (opcional)" maxlength="80" autocomplete="off">
+          </label>
+
+          <div class="dupla">
+            <label class="campo">
+              <span class="somente-leitor">Dia</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg>
+              <select name="dia" id="campo-dia"></select>
+            </label>
+            <label class="campo">
+              <span class="somente-leitor">Horário</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-relogio"/></svg>
+              <select name="hora" id="campo-hora"></select>
+            </label>
+          </div>
+
+          <p class="erro" id="erro" role="alert" hidden></p>
+
+          <button type="submit" class="botao-principal">
+            <svg class="ico" aria-hidden="true"><use href="#i-mais"/></svg>
+            Adicionar atividade
+          </button>
+        </form>
+
+        <section class="bloco">
+          <h2>Progresso da viagem</h2>
+          <ul class="progresso" id="progresso"></ul>
+          <div class="total">
+            <span>Total da viagem</span>
+            <strong id="total"></strong>
+          </div>
+        </section>
+
+      </aside>
     </div>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" id="desfazer" hidden>Desfazer</button>
+  </div>
+
+  <!-- Modelo de um item da linha do tempo. O JavaScript copia e preenche. -->
+  <template id="modelo-atividade">
+    <li class="item">
+      <time class="hora"></time>
+      <span class="marcador" aria-hidden="true"><span class="ponto"></span></span>
+      <div class="cartao">
+        <label class="marcar">
+          <input type="checkbox">
+          <svg class="ico feito" aria-hidden="true"><use href="#i-feito"/></svg>
+          <svg class="ico pendente" aria-hidden="true"><use href="#i-pendente"/></svg>
+        </label>
+        <div class="texto">
+          <span class="categoria"></span>
+          <span class="nome"></span>
+          <span class="local"></span>
+        </div>
+        <button type="button" class="remover">
+          <svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
 </body>
-<script src="./JavaScript-Js/app2.js"></script>
-</html> 
+</html>
