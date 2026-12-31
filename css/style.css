@@ -436,7 +436,7 @@ button.selo:hover { border-color: rgba(255, 255, 255, .4); }
 
 .botao-principal:hover { filter: brightness(1.07); }
 
-.progresso { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; }
+.progresso { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 10px; scrollbar-width: thin; scrollbar-color: var(--borda-forte) transparent; }
 .progresso li { display: flex; flex-direction: column; gap: 6px; }
 .progresso .rotulo { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-suave); }
 .progresso .rotulo span:last-child { color: var(--texto-apagado); font-variant-numeric: tabular-nums; }
